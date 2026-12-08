@@ -1,0 +1,56 @@
+Mock server started at http://127.0.0.1:38543 (this computer only)
+Health check: HTTP 200 {"status":"ok"}
+
+=== scenario: normal (input/mock-input.json) ===
+GET /api/events -> HTTP 200
+EVENT-0001 -> CLOSED (No owner)  webhook HTTP 200
+EVENT-0002 -> FOLLOW_UP (Enterprise Sales Team)  webhook HTTP 200
+EVENT-0003 -> ASSIGNED (Enterprise Sales Team)  webhook HTTP 200
+EVENT-0004 -> ASSIGNED (Enterprise Sales Team)  webhook HTTP 200
+EVENT-0005 -> ASSIGNED (SMB Sales Team)  webhook HTTP 200
+EVENT-0006 -> CLOSED (No owner)  webhook HTTP 200
+EVENT-0007 -> CLOSED (No owner)  webhook HTTP 200
+EVENT-0008 -> FOLLOW_UP (SMB Sales Team)  webhook HTTP 200
+EVENT-0009 -> CLOSED (No owner)  webhook HTTP 200
+EVENT-0010 -> ASSIGNED (Mid-market Sales Team)  webhook HTTP 200
+EVENT-0011 -> ESCALATED (SMB Team Lead)  webhook HTTP 200
+EVENT-0012 -> ESCALATED (Enterprise Team Lead)  webhook HTTP 200
+EVENT-0013 -> ESCALATED (Mid-market Team Lead)  webhook HTTP 200
+EVENT-0014 -> CLOSED (No owner)  webhook HTTP 200
+EVENT-0015 -> CLOSED (No owner)  webhook HTTP 200
+EVENT-0016 -> ESCALATED (SMB Team Lead)  webhook HTTP 200
+EVENT-0017 -> ESCALATED (Mid-market Team Lead)  webhook HTTP 200
+EVENT-0018 -> FOLLOW_UP (Mid-market Sales Team)  webhook HTTP 200
+EVENT-0019 -> CLOSED (No owner)  webhook HTTP 200
+EVENT-0020 -> CLOSED (No owner)  webhook HTTP 200
+EVENT-0021 -> FOLLOW_UP (SMB Sales Team)  webhook HTTP 200
+EVENT-0022 -> ASSIGNED (Enterprise Sales Team)  webhook HTTP 200
+EVENT-0023 -> FOLLOW_UP (Enterprise Sales Team)  webhook HTTP 200
+EVENT-0024 -> CLOSED (No owner)  webhook HTTP 200
+API HTTP 200; events=24; ASSIGNED=5; FOLLOW_UP=5; ESCALATED=5; CLOSED=9; NEEDS_REVIEW=0; webhook HTTP 200=24 of 24; server accepted=24
+Task 1 comparison: 24 of 24 rows are identical
+
+=== scenario: empty (input/empty-input.json) ===
+GET /api/events -> HTTP 200
+No events received. Nothing to route and no webhook calls.
+
+=== scenario: synthetic (input/synthetic-test-events.json) ===
+GET /api/events -> HTTP 200
+SYN-EVENT-0001 -> ASSIGNED (Enterprise Sales Team)  webhook HTTP 200
+SYN-EVENT-0002 -> NEEDS_REVIEW (Operations Reviewer)  webhook HTTP 200
+SYN-EVENT-0003 -> NEEDS_REVIEW (Operations Reviewer)  webhook HTTP 200
+SYN-EVENT-0004 -> NEEDS_REVIEW (Operations Reviewer)  webhook HTTP 200
+API HTTP 200; events=4; ASSIGNED=1; FOLLOW_UP=0; ESCALATED=0; CLOSED=0; NEEDS_REVIEW=3; webhook HTTP 200=4 of 4; server accepted=4
+
+=== direct test: bad webhook payload ===
+HTTP 400 with message: lead_id is missing
+
+=== direct test: unknown endpoint ===
+HTTP 404
+T01 Normal input: PASS
+T02 Missing or empty input: PASS
+T03 Constraint violation: PASS
+T04 Webhook rejects bad payload: PASS
+T05 Unknown endpoint: PASS
+
+Validation: 5 of 5 cases passed (see output/validation-results.csv)
