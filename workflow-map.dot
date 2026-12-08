@@ -1,0 +1,26 @@
+digraph G {
+  graph [rankdir=TB, dpi=170, nodesep=0.5, ranksep=0.45, fontname="DejaVu Sans", labelloc=t, fontsize=16, label="Mock Integration: Original-to-Output Workflow (simulated project)\nBlue = client (MockIntegration.java)    Green = mock server (127.0.0.1, this computer only)\n ", pad=0.3];
+  node [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#2f5fb3", margin="0.18,0.1"];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#444444"];
+
+  in    [label="Input: input/mock-input.json\n(24 sample events, same data as practice-data.csv)", fillcolor="#fff6d8", color="#b08a1a"];
+  api   [label="Mock API  GET /api/events\nreturns the JSON file as a list", fillcolor="#e3f4e3", color="#2e8b57"];
+  split [label="1. Read each event\n(event_id, lead_id, segment, status, attempt)"];
+  route [label="2. Validate and route\n(Task 1 rules, first match wins)"];
+  post  [label="3. Build JSON payload and send\nPOST /webhook/lead-routed"];
+  wh    [label="Mock webhook  POST /webhook/lead-routed\nreads the payload", fillcolor="#e3f4e3", color="#2e8b57"];
+  chk   [shape=diamond, label="Payload valid?\n5 fields present,\nstate allowed", fillcolor="#fff6d8", color="#b08a1a"];
+  ok    [label="HTTP 200 received\n(24 in the normal run)", fillcolor="#e3f4e3", color="#2e8b57"];
+  bad   [label="HTTP 400 + error message\n(0 in the normal run)", fillcolor="#fde8e8", color="#b33a3a"];
+  out   [label="Output\noutput/normal-routed-output.csv (+ webhook_status)\noutput/integration-log.csv\noutput/validation-results.csv", fillcolor="#eeeeee", color="#666666"];
+
+  in -> api [label=" file is served"];
+  api -> split [label=" client calls GET, gets JSON list"];
+  split -> route -> post;
+  post -> wh [label=" one POST per event"];
+  wh -> chk;
+  chk -> ok  [label=" Yes"];
+  chk -> bad [label=" No"];
+  ok -> out;
+  bad -> out;
+}
